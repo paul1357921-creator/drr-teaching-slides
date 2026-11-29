@@ -454,12 +454,16 @@ function prev(){
   if(!auto)while(j>0&&steps[j].t==='focus')j--;
   goStep(j);
 }
-function jumpTo(test){const j=steps.findIndex(test);if(j>=0)goStep(j);}
+/* 目標不在目前清單（抽題模式只留部分頁面）時，先用 __deck.restore 切回全部頁面再跳 */
+function jumpTo(test){
+  let j=steps.findIndex(test);
+  if(j<0&&window.__deck.restore){const cur=steps[idx];window.__deck.restore();idx=Math.max(0,steps.indexOf(cur));j=steps.findIndex(test);}
+  if(j>=0)goStep(j);
+}
 function jumpPage(p){if(frames[p])jumpTo(s=>s.t==='page'&&s.p===p);}
-function pageSkip(d){
-  const s=steps[idx];
-  if(s.p!=null){if(s.p+d>N)goStep(steps.length-1);else jumpPage(Math.max(1,s.p+d));return;}
-  let j=idx+d;while(j>0&&j<steps.length-1&&steps[j].t!=='page')j+=d;goStep(j);
+function pageSkip(d){ /* 照步驟清單找前後一頁，不用頁碼加減 */
+  const cur=steps[idx].p;
+  let j=idx+d;while(j>0&&j<steps.length-1&&!(steps[j].t==='page'&&steps[j].p!==cur))j+=d;goStep(j);
 }
 
 /* ---------- 放大鏡 ---------- */
